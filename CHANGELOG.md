@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/flayks/sanity-plugin-remote-files/compare/v1.2.0...v1.3.0) (2026-12-04)
+
+### Features
+
+* support Sanity Studio v7 ([ee50ddd](https://github.com/flayks/sanity-plugin-remote-files/commit/ee50ddd7bed85ea3226d21d32e61731384c86b7b))
+
 # [1.2.0](https://github.com/flayks/sanity-plugin-remote-files/compare/v1.1.0...v1.2.0) (2026-11-06)
 
 
