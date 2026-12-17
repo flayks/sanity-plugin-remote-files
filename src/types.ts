@@ -1,3 +1,4 @@
+import type {ComponentType} from 'react'
 import type {ObjectInputProps, ReferenceValue} from 'sanity'
 
 /** Field value: a reference to a `remoteFiles.file` doc */
@@ -115,10 +116,33 @@ export type RemoteFileFieldOptions = {
   requirePoster?: boolean
 }
 
+/** Props passed to a custom file action. */
+/** @public */
+export type RemoteFileActionProps = {
+  file: RemoteFileDocument
+  /** Provider that stores the file */
+  provider?: RemoteFilesProvider
+  /** `details`: the file details dialog, `input`: the file card of a field */
+  context: 'details' | 'input'
+  /** The field is read-only, always false in the details dialog */
+  readOnly: boolean
+  /** Call it with the patched file document to refresh the UI */
+  onUpdate: (file: RemoteFileDocument) => void
+}
+
+/**
+ * Custom button next to the built-in file buttons, in the file details dialog
+ * and in the file card of `remoteFile` fields. Return `null` to hide it.
+ */
+/** @public */
+export type RemoteFileAction = ComponentType<RemoteFileActionProps>
+
 /** Plugin configuration passed to `remoteFiles()`. */
 /** @public */
 export type RemoteFilesPluginConfig = {
   providers: RemoteFilesProvider[]
+  /** Custom file buttons, e.g. a "Compress video" action */
+  fileActions?: RemoteFileAction[]
   tool?: {
     name?: string
     title?: string

@@ -11,6 +11,7 @@ import {acceptErrorToast, matchesAccept} from '../accept'
 import {formatFileInfo, isPreviewableVideo} from '../format'
 import {REMOTE_FILE_PROJECTION, useRemoteFileUpload} from '../hooks'
 import type {RemoteFileDocument, RemoteFileFieldOptions, RemoteFileInputProps} from '../types'
+import {FileActions} from './FileActions'
 import {FileDetailsDialog} from './FileDetailsDialog'
 import {FilePreview} from './FilePreview'
 import {getProvider, useRemoteFilesProviders} from './ProviderContext'
@@ -132,6 +133,13 @@ export function RemoteFileInput(props: RemoteFileInputProps) {
                 onClick={removeFile}
                 text="Remove"
                 tone="critical"
+              />
+              <FileActions
+                context="input"
+                file={file}
+                onUpdate={setFile}
+                provider={getProvider(providers, file.provider)}
+                readOnly={Boolean(readOnly)}
               />
             </Flex>
           </Stack>

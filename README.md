@@ -152,6 +152,7 @@ Main plugin function. Adds the `remoteFiles.file` document type, the `remoteFile
 - `tool.name?: string` - tool route name. Default: `'remote-files'`
 - `tool.title?: string` - tool title. Default: `'Remote files'`
 - `tool.description?: string` - text shown at the top of the tool
+- `fileActions?: RemoteFileAction[]` - custom buttons for a file, see [File actions](#file-actions)
 
 ### `remoteFile` field options
 
@@ -175,6 +176,43 @@ remoteFiles({
   ],
 })
 ```
+
+### File actions
+
+`fileActions` adds your own buttons next to the built-in ones, in the file details dialog (tool and field) and in the file card of `remoteFile` fields. Each action is a React component that gets the file and returns a button, or `null` to hide it.
+
+```tsx
+import {Button} from '@sanity/ui'
+import {useClient} from 'sanity'
+import type {RemoteFileActionProps} from 'sanity-plugin-remote-files'
+
+function CompressVideoAction({file, readOnly, onUpdate}: RemoteFileActionProps) {
+  const client = useClient({apiVersion: '2025-01-01'})
+
+  if (!file.contentType?.startsWith('video/')) return null
+
+  async function compress() {
+    const size = await myCompressionService(file.url, file.key)
+    const updated = await client.patch(file._id).set({size}).commit()
+    onUpdate({...file, ...updated})
+  }
+
+  return <Button disabled={readOnly} mode="ghost" onClick={compress} text="Compress" />
+}
+
+remoteFiles({
+  providers: [/* ... */],
+  fileActions: [CompressVideoAction],
+})
+```
+
+Props:
+
+- `file: RemoteFileDocument` - the file document
+- `provider?: RemoteFilesProvider` - the provider that stores the file
+- `context: 'details' | 'input'` - the file details dialog, or the file card of a field
+- `readOnly: boolean` - the field is read-only (always `false` in the details dialog)
+- `onUpdate(file)` - call it with the patched document to refresh the dialog, the library and the field
 
 ## Adding Providers
 

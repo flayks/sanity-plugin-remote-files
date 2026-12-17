@@ -36,6 +36,7 @@ import {deleteRemoteFile, endpointHeaders} from '../api'
 import {formatDate, formatFileInfoParts, isPreviewableVideo} from '../format'
 import {getRemoteMetadata} from '../metadata'
 import type {RemoteFileDocument, RemoteFilesProvider} from '../types'
+import {FileActions} from './FileActions'
 import {FilePreview} from './FilePreview'
 
 type FileDetailsDialogProps = {
@@ -263,6 +264,10 @@ export function FileDetailsDialog({
       cancelled = true
     }
   }, [client, file._id, toast])
+
+  function handleActionUpdate(updated: RemoteFileDocument) {
+    onUpdate?.({...updated, posterUrl: updated.posterUrl ?? posterUrl})
+  }
 
   async function handleSave() {
     setSaving(true)
@@ -494,6 +499,13 @@ export function FileDetailsDialog({
                       tone="critical"
                     />
                   )}
+                  <FileActions
+                    context="details"
+                    file={file}
+                    onUpdate={handleActionUpdate}
+                    provider={provider}
+                    readOnly={false}
+                  />
                 </Flex>
                 <Flex gap={2} wrap="wrap">
                   <Button mode="bleed" onClick={onClose} text="Close" />
