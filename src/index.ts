@@ -13,6 +13,8 @@ import {remoteFileDocument, remoteFileType} from './schemas'
 import type {RemoteFilesPluginConfig} from './types'
 
 export type {
+  RemoteFileAction,
+  RemoteFileActionProps,
   RemoteFileDocument,
   RemoteFileDeleteHandler,
   RemoteFileFieldOptions,
@@ -66,6 +68,7 @@ export type {SignedUploadUrlResult, SignedUrlProviderConfig} from './providers/i
 /** @public */
 export const remoteFiles = definePlugin<RemoteFilesPluginConfig>((config) => {
   const providers = config.providers || []
+  const fileActions = config.fileActions || []
   const toolName = config.tool?.name || 'remote-files'
   const toolTitle = config.tool?.title || 'Remote files'
   const toolDescription =
@@ -79,7 +82,7 @@ export const remoteFiles = definePlugin<RemoteFilesPluginConfig>((config) => {
     // Layout context gives providers to the input and tool
     studio: {
       components: {
-        layout: createProviderLayout(providers),
+        layout: createProviderLayout(providers, fileActions),
       },
     },
     tools: [

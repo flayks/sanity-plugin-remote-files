@@ -223,7 +223,8 @@ export function RemoteFilesBrowser({
 
   function handleUpdate(file: RemoteFileDocument) {
     setFiles((current) => current.map((item) => (item._id === file._id ? file : item)))
-    setSelected(file)
+    // The dialog may be closed or show another file
+    setSelected((current) => (current?._id === file._id ? file : current))
   }
 
   return (

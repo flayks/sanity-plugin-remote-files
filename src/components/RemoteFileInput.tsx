@@ -4,13 +4,14 @@ import {SearchIcon} from '@sanity/icons/Search'
 import {UploadIcon} from '@sanity/icons/Upload'
 import {Box, Button, Card, Dialog, Flex, Stack, Text} from '@sanity/ui'
 import {useToast} from '@sanity/ui/toast'
-import {useEffect, useMemo, useRef, useState} from 'react'
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {set, unset, useClient} from 'sanity'
 
 import {acceptErrorToast, matchesAccept} from '../accept'
 import {formatFileInfo, isPreviewableVideo} from '../format'
 import {REMOTE_FILE_PROJECTION, useRemoteFileUpload} from '../hooks'
 import type {RemoteFileDocument, RemoteFileFieldOptions, RemoteFileInputProps} from '../types'
+import {FileActions} from './FileActions'
 import {FileDetailsDialog} from './FileDetailsDialog'
 import {FilePreview} from './FilePreview'
 import {getProvider, useRemoteFilesProviders} from './ProviderContext'
@@ -93,6 +94,11 @@ export function RemoteFileInput(props: RemoteFileInputProps) {
     if (document) selectFile(document)
   }
 
+  // The field may be empty or hold another file
+  const handleUpdate = useCallback((updated: RemoteFileDocument) => {
+    setFile((current) => (current?._id === updated._id ? updated : current))
+  }, [])
+
   function removeFile() {
     onChange(unset())
     setFile(null)
@@ -132,6 +138,13 @@ export function RemoteFileInput(props: RemoteFileInputProps) {
                 onClick={removeFile}
                 text="Remove"
                 tone="critical"
+              />
+              <FileActions
+                context="input"
+                file={file}
+                onUpdate={handleUpdate}
+                provider={getProvider(providers, file.provider)}
+                readOnly={Boolean(readOnly)}
               />
             </Flex>
           </Stack>
@@ -203,7 +216,7 @@ export function RemoteFileInput(props: RemoteFileInputProps) {
           initialTab={isPosterMissing ? 'poster' : 'details'}
           onClose={() => setDetailsOpen(false)}
           onDeleted={removeFile}
-          onUpdate={setFile}
+          onUpdate={handleUpdate}
           provider={getProvider(providers, file.provider)}
           requirePoster={options.requirePoster}
         />
