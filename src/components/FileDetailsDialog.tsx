@@ -28,7 +28,7 @@ import {
 import {useToast} from '@sanity/ui/toast'
 import {Tooltip} from '@sanity/ui/tooltip'
 import {useEffect, useRef, useState} from 'react'
-import type {ComponentType, CSSProperties} from 'react'
+import type {ComponentType, CSSProperties, ReactNode} from 'react'
 import {useClient} from 'sanity'
 import {IntentLink} from 'sanity/router'
 
@@ -136,6 +136,24 @@ function InfoRow({icon: Icon, label, value}: {icon: IconComponent; label: string
         </Tooltip>
       </Stack>
     </Flex>
+  )
+}
+
+// Custom actions can all return null
+const buttonGroupStyles = `
+  .remote-file-button-group:has(> .buttons:empty) { display: none }
+`
+
+function ButtonGroup({children, label}: {children: ReactNode; label: string}) {
+  return (
+    <Stack className="remote-file-button-group" gap={3}>
+      <Text muted size={1} weight="semibold">
+        {label}
+      </Text>
+      <Flex className="buttons" gap={2} wrap="wrap">
+        {children}
+      </Flex>
+    </Stack>
   )
 }
 
@@ -265,17 +283,13 @@ export function FileDetailsDialog({
     }
   }, [client, file._id, toast])
 
-  function handleActionUpdate(updated: RemoteFileDocument) {
-    onUpdate?.({...updated, posterUrl: updated.posterUrl ?? posterUrl})
-  }
-
   async function handleSave() {
     setSaving(true)
     try {
-      const updated = await client
-        .patch(file._id)
-        .set({title: title || undefined})
-        .commit<RemoteFileDocument>()
+      const patch = client.patch(file._id)
+      const updated = await (
+        title ? patch.set({title}) : patch.unset(['title'])
+      ).commit<RemoteFileDocument>()
       // commit() never returns the `posterUrl` alias
       onUpdate?.({...updated, posterUrl})
       toast.push({status: 'success', title: 'File title saved'})
@@ -478,8 +492,9 @@ export function FileDetailsDialog({
                 <InfoRow icon={HashIcon} label="Storage key" value={file.key} />
               </Stack>
 
-              <Flex align="center" gap={3} justify="space-between" wrap="wrap">
-                <Flex gap={2} wrap="wrap">
+              <style>{buttonGroupStyles}</style>
+              <Flex gap={5} wrap="wrap">
+                <ButtonGroup label="Manage file">
                   <Button
                     as="a"
                     href={file.url}
@@ -499,19 +514,28 @@ export function FileDetailsDialog({
                       tone="critical"
                     />
                   )}
+                </ButtonGroup>
+                <ButtonGroup label="Actions">
                   <FileActions
                     context="details"
                     file={file}
-                    onUpdate={handleActionUpdate}
+                    onUpdate={(updated) => onUpdate?.(updated)}
                     provider={provider}
                     readOnly={false}
                   />
-                </Flex>
-                <Flex gap={2} wrap="wrap">
-                  <Button mode="bleed" onClick={onClose} text="Close" />
-                  <Button loading={saving} onClick={handleSave} text="Save" tone="primary" />
-                  {onSelect && <Button onClick={() => onSelect(file)} text="Select" />}
-                </Flex>
+                </ButtonGroup>
+              </Flex>
+
+              <Flex gap={2} justify="flex-end" wrap="wrap">
+                <Button mode="bleed" onClick={onClose} text="Close" />
+                <Button
+                  disabled={title === (file.title || '')}
+                  loading={saving}
+                  onClick={handleSave}
+                  text="Save"
+                  tone="primary"
+                />
+                {onSelect && <Button onClick={() => onSelect(file)} text="Select" />}
               </Flex>
             </Stack>
           </TabPanel>
