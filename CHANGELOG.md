@@ -1,3 +1,14 @@
+## [1.4.0](https://github.com/flayks/sanity-plugin-remote-files/compare/v1.3.0...v1.4.0) (2026-12-17)
+
+### Features
+
+* add fileActions option for custom file buttons ([09655b8](https://github.com/flayks/sanity-plugin-remote-files/commit/09655b85526c229ad80b58cd5840611bec9513c6))
+* group file dialog buttons and fix title saving ([5337f2e](https://github.com/flayks/sanity-plugin-remote-files/commit/5337f2e74b8fe6ff86f1ba33c60114b7eb5ae522))
+
+### Bug Fixes
+
+* ignore late file action updates and keep the poster ([4592536](https://github.com/flayks/sanity-plugin-remote-files/commit/45925364d00620b0df0f483d9d10112f9d647173))
+
 ## [1.3.0](https://github.com/flayks/sanity-plugin-remote-files/compare/v1.2.0...v1.3.0) (2026-12-04)
 
 ### Features
