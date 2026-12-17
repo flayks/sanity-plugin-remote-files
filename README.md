@@ -212,7 +212,7 @@ Props:
 - `provider?: RemoteFilesProvider` - the provider that stores the file
 - `context: 'details' | 'input'` - the file details dialog, or the file card of a field
 - `readOnly: boolean` - the field is read-only (always `false` in the details dialog)
-- `onUpdate(file)` - call it with the patched document to refresh the dialog, the library and the field
+- `onUpdate(file)` - call it with the patched document to refresh the dialog, the library and the field. If the action changes the poster, also set `posterUrl`
 
 ## Adding Providers
 
