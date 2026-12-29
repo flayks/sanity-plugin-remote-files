@@ -1,3 +1,9 @@
+## [1.4.1](https://github.com/flayks/sanity-plugin-remote-files/compare/v1.4.0...v1.4.1) (2026-12-29)
+
+### Bug Fixes
+
+* show the poster in video file previews ([8fb21ca](https://github.com/flayks/sanity-plugin-remote-files/commit/8fb21cae3fdc432fdfdd64c527e9777cdb1c0c3d))
+
 ## [1.4.0](https://github.com/flayks/sanity-plugin-remote-files/compare/v1.3.0...v1.4.0) (2026-12-17)
 
 ### Features
