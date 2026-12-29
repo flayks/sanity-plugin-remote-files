@@ -1,3 +1,4 @@
+import '@sanity/ui/styles.css'
 import {FolderIcon} from '@sanity/icons/Folder'
 import {definePlugin} from 'sanity'
 
