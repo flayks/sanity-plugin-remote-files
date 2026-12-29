@@ -1,7 +1,7 @@
 import {defineField, defineType} from 'sanity'
 
 import {RemoteFileInput} from './components/RemoteFileInput'
-import {getFileIcon} from './format'
+import {getFileIcon, isPreviewableVideo} from './format'
 import type {RemoteFileFieldOptions, RemoteFileValue} from './types'
 
 function isVideoDocument(document: unknown) {
@@ -74,12 +74,14 @@ export const remoteFileDocument = defineType({
     defineField({name: 'uploadedAt', title: 'Uploaded at', type: 'datetime'}),
   ],
   preview: {
-    select: {title: 'title', filename: 'filename', subtitle: 'contentType'},
+    select: {title: 'title', filename: 'filename', subtitle: 'contentType', poster: 'poster'},
     prepare(selection) {
+      const isVideo = isPreviewableVideo(selection.subtitle)
+
       return {
         title: selection.title || selection.filename || 'Untitled file',
         subtitle: selection.subtitle,
-        media: getFileIcon(selection.subtitle),
+        media: (isVideo && selection.poster) || getFileIcon(selection.subtitle),
       }
     },
   },
@@ -117,12 +119,19 @@ export const remoteFileType = defineType({
         : 'A poster image is required for this video'
     }),
   preview: {
-    select: {title: 'asset.title', filename: 'asset.filename', subtitle: 'asset.contentType'},
+    select: {
+      title: 'asset.title',
+      filename: 'asset.filename',
+      subtitle: 'asset.contentType',
+      poster: 'asset.poster',
+    },
     prepare(selection) {
+      const isVideo = isPreviewableVideo(selection.subtitle)
+
       return {
         title: selection.title || selection.filename || 'Remote file',
         subtitle: selection.subtitle,
-        media: getFileIcon(selection.subtitle),
+        media: (isVideo && selection.poster) || getFileIcon(selection.subtitle),
       }
     },
   },
